@@ -24,7 +24,14 @@ class MomentumTrendStrategy:
         df.loc[(df["fast_ma"] > df["slow_ma"]) & (df["momentum"] > 0), "signal"] = 1
         df.loc[(df["fast_ma"] < df["slow_ma"]) | (df["momentum"] < 0), "signal"] = -1
 
-        df["position"] = df["signal"].replace(0, method="ffill").fillna(0)
-        df.loc[df["signal"] == 1, "position"] = 1
-        df.loc[df["signal"] == -1, "position"] = 0
+        position = pd.Series(0, index=df.index, dtype="int64")
+        current_position = 0
+        for idx, signal in df["signal"].items():
+            if signal == 1:
+                current_position = 1
+            elif signal == -1:
+                current_position = 0
+            position.at[idx] = current_position
+
+        df["position"] = position
         return df
